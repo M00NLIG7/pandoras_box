@@ -1,3 +1,5 @@
+mod cli_summary;
+
 use clap::{
     arg as carg, command, value_parser, Arg, ArgAction, ArgGroup, ArgMatches,
     Command as ClapCommand,
@@ -683,20 +685,7 @@ async fn main() -> Result<()> {
     let best_effort = spec.best_effort;
 
     let summary = runtime::PandorasBoxRunner::new(spec).run().await?;
-    info!(
-        concat!(
-            "Pandora's Box completed: requested={} reachable={} unreachable={} skipped={} ",
-            "attempted={} complete={} failed={} mission_dir={}"
-        ),
-        summary.requested_targets,
-        summary.reachable_targets,
-        summary.unreachable_targets,
-        summary.skipped_targets,
-        summary.attempted_targets,
-        summary.completed_hosts,
-        summary.failed_hosts,
-        summary.mission_dir.display()
-    );
+    info!("{}", cli_summary::MissionSummaryLine(&summary));
 
     if summary.requires_failure_exit() && !best_effort {
         return Err(Error::MissionFailure(format!(
